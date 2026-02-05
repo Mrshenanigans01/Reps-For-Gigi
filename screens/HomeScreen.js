@@ -17,6 +17,7 @@ import { getSavedRecipes, saveRecipe, deleteRecipe } from '../utils/storage';
 import MealScheduleModal from '../components/MealScheduleModal';
 import CookbookModal from '../components/CookbookModal';
 import ShoppingListModal from '../components/ShoppingListModal';
+import { extractYouTubeData, parseRecipeFromDescription } from '../utils/youtubeParser';
 
 const HomeScreen = ({ navigation }) => {
   const [url, setUrl] = useState('');
@@ -27,6 +28,8 @@ const HomeScreen = ({ navigation }) => {
   const [cookbookModalVisible, setCookbookModalVisible] = useState(false);
   const [shoppingModalVisible, setShoppingModalVisible] = useState(false);
   const [selectedRecipe, setSelectedRecipe] = useState(null);
+  const [manualIngredient, setManualIngredient] = useState('');
+  const [manualInstruction, setManualInstruction] = useState('');
 
   useEffect(() => {
     loadSavedRecipes();
@@ -65,15 +68,79 @@ const HomeScreen = ({ navigation }) => {
     setLoading(true);
     
     try {
-      const proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(inputUrl);
-      const response = await fetch(proxyUrl);
-      const data = await response.json();
-      const html = data.contents;
-
-      const extractedRecipe = parseRecipeFromHTML(html, inputUrl);
+      const isYouTube = /youtube\.com|youtu\.be/i.test(inputUrl);
       
+      let extractedRecipe = null;
+
+      if (isYouTube) {
+        // Extract video ID from URL
+        let videoId = null;
+        const ytMatch = inputUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (ytMatch) {
+          videoId = ytMatch[1];
+        }
+
+        if (!videoId) {
+          Alert.alert('Error', 'Could not extract YouTube video ID');
+          setLoading(false);
+          return;
+        }
+
+        // Use our backend API to get YouTube video info
+        const backendUrl = 'http://10.0.5.89:3001/youtube/' + videoId;
+        console.log('Fetching from backend:', backendUrl);
+        
+        const ytResponse = await fetch(backendUrl);
+        const ytData = await ytResponse.json();
+        console.log('Backend response:', JSON.stringify(ytData, null, 2));
+
+        if (ytData.error) {
+          Alert.alert('Error', ytData.error);
+          setLoading(false);
+          return;
+        }
+
+        // Parse the description for recipe
+        const descRecipe = parseRecipeFromDescription(ytData.description);
+        console.log('Parsed recipe:', JSON.stringify(descRecipe, null, 2));
+        
+        extractedRecipe = {
+          name: ytData.title || 'YouTube Recipe',
+          description: ytData.description ? ytData.description.substring(0, 500) : '',
+          ingredients: descRecipe?.ingredients || [],
+          instructions: descRecipe?.instructions || [],
+          prepTime: '',
+          cookTime: '',
+          totalTime: '',
+          servings: '',
+          image: ytData.thumbnail || '',
+          source: inputUrl,
+          author: ytData.author || ''
+        };
+      } else {
+        // Fetch the page via CORS proxy for non-YouTube URLs
+        const proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(inputUrl);
+        const response = await fetch(proxyUrl);
+        const data = await response.json();
+        const html = data.contents;
+        
+        // Standard HTML parsing for non-YouTube URLs
+        extractedRecipe = parseRecipeFromHTML(html, inputUrl);
+      }
       if (extractedRecipe) {
         setRecipe(extractedRecipe);
+        
+        // Show helpful message if recipe details are incomplete
+        if ((!extractedRecipe.ingredients || extractedRecipe.ingredients.length === 0) && extractedRecipe.printableUrl) {
+          Alert.alert(
+            'Printable Recipe Available',
+            'A printable recipe link was found! Open it to see the full recipe.',
+            [
+              { text: 'Open Recipe', onPress: () => Linking.openURL(extractedRecipe.printableUrl) },
+              { text: 'OK' }
+            ]
+          );
+        }
       } else {
         Alert.alert('No Recipe Found', 'Could not extract recipe data from this URL.');
       }
@@ -199,6 +266,35 @@ const HomeScreen = ({ navigation }) => {
       Alert.alert('Error', 'Failed to delete recipe');
     }
   };
+  const addManualIngredient = () => {
+    if (!manualIngredient.trim() || !recipe) return;
+    const updatedRecipe = {
+      ...recipe,
+      ingredients: [...(recipe.ingredients || []), manualIngredient.trim()],
+      needsManualEntry: false
+    };
+    setRecipe(updatedRecipe);
+    setManualIngredient('');
+  };
+
+  const addManualInstruction = () => {
+    if (!manualInstruction.trim() || !recipe) return;
+    const updatedRecipe = {
+      ...recipe,
+      instructions: [...(recipe.instructions || []), manualInstruction.trim()],
+      needsManualEntry: false
+    };
+    setRecipe(updatedRecipe);
+    setManualInstruction('');
+  };
+
+  const openSourceUrl = () => {
+    if (recipe && recipe.source) {
+      Linking.openURL(recipe.source);
+    }
+  };
+
+
 
   const openScheduleModal = (recipe) => {
     setSelectedRecipe(recipe);
@@ -252,17 +348,55 @@ const HomeScreen = ({ navigation }) => {
             
             <View style={styles.recipeSection}>
               <Text style={styles.sectionTitle}>Ingredients:</Text>
-              {recipe.ingredients.map((ingredient, index) => (
-                <Text key={index} style={styles.listItem}>• {ingredient}</Text>
-              ))}
+              {recipe.ingredients && recipe.ingredients.length > 0 ? (
+                recipe.ingredients.map((ingredient, index) => (
+                  <Text key={index} style={styles.listItem}>• {ingredient}</Text>
+                ))
+              ) : (
+                <Text style={styles.emptyText}>No ingredients yet - add them below</Text>
+              )}
+              <View style={styles.manualEntryRow}>
+                <TextInput
+                  style={styles.manualInput}
+                  placeholder="Add ingredient (e.g., 2 cups flour)"
+                  value={manualIngredient}
+                  onChangeText={setManualIngredient}
+                  onSubmitEditing={addManualIngredient}
+                />
+                <TouchableOpacity style={styles.addButton} onPress={addManualIngredient}>
+                  <Text style={styles.addButtonText}>+</Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
             <View style={styles.recipeSection}>
               <Text style={styles.sectionTitle}>Instructions:</Text>
-              {recipe.instructions.map((instruction, index) => (
-                <Text key={index} style={styles.listItem}>{index + 1}. {instruction}</Text>
-              ))}
+              {recipe.instructions && recipe.instructions.length > 0 ? (
+                recipe.instructions.map((instruction, index) => (
+                  <Text key={index} style={styles.listItem}>{index + 1}. {instruction}</Text>
+                ))
+              ) : (
+                <Text style={styles.emptyText}>No instructions yet - add them below</Text>
+              )}
+              <View style={styles.manualEntryRow}>
+                <TextInput
+                  style={styles.manualInput}
+                  placeholder="Add instruction step"
+                  value={manualInstruction}
+                  onChangeText={setManualInstruction}
+                  onSubmitEditing={addManualInstruction}
+                />
+                <TouchableOpacity style={styles.addButton} onPress={addManualInstruction}>
+                  <Text style={styles.addButtonText}>+</Text>
+                </TouchableOpacity>
+              </View>
             </View>
+            
+            {recipe.source && (
+              <TouchableOpacity style={styles.sourceButton} onPress={openSourceUrl}>
+                <Text style={styles.sourceButtonText}>View Original Video/Post</Text>
+              </TouchableOpacity>
+            )}
 
             {(recipe.prepTime || recipe.cookTime || recipe.servings) && (
               <View style={styles.recipeSection}>
@@ -468,6 +602,52 @@ const styles = StyleSheet.create({
   deleteButtonText: {
     color: 'white',
     fontSize: 14,
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#999',
+    fontStyle: 'italic',
+    marginBottom: 10,
+  },
+  manualEntryRow: {
+    flexDirection: 'row',
+    marginTop: 10,
+    alignItems: 'center',
+  },
+  manualInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 10,
+    fontSize: 14,
+    backgroundColor: '#f9f9f9',
+  },
+  addButton: {
+    backgroundColor: '#A78BFA',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 10,
+  },
+  addButtonText: {
+    color: 'white',
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  sourceButton: {
+    backgroundColor: '#8B5CF6',
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 15,
+  },
+  sourceButtonText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
 

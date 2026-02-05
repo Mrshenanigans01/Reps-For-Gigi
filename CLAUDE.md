@@ -1,112 +1,105 @@
 # Reps For Gigi - Recipe Extractor App
 
-## Overview
-React Native/Expo mobile app that extracts recipes from social media posts. Users share URLs from Instagram, TikTok, Facebook, Pinterest, Tasty, or YouTube, and the app parses recipe data (ingredients, instructions, cook times).
+## Project Overview
+A React Native/Expo mobile app for extracting and saving recipes from social media URLs (YouTube, TikTok, Instagram).
 
-## Quick Reference
-- **VM**: 589 (mobile-dev) at 10.0.5.89
-- **User**: mike
-- **Package**: com.repsforgigi.app
-- **Version**: 1.2.0 (versionCode: 3)
-- **Expo SDK**: 54
-
-## Project Structure
+## Directory Structure
 ```
-RecipeExtractor/
-├── App.js                 # Main app with bottom tab navigation
-├── app.json               # Expo config with intent filters
-├── package.json           # Dependencies
-├── theme.js               # Purple/violet theme colors and typography
+~/workspace/RecipeExtractor/
+├── App.js              # Main app with tab navigation
 ├── screens/
-│   ├── HomeScreen.js      # Main screen - URL input, recipe parsing, saved recipes
-│   ├── CalendarScreen.js  # Meal planning calendar
-│   ├── CookbooksScreen.js # Recipe collections
-│   ├── CookbookDetailScreen.js
-│   └── ShoppingListScreen.js
+│   └── HomeScreen.js   # Recipe extraction logic
 ├── components/
 │   ├── CookbookModal.js
 │   ├── MealScheduleModal.js
 │   └── ShoppingListModal.js
 ├── utils/
-│   └── storage.js         # AsyncStorage helpers for recipes, meals, cookbooks
-├── assets/                # App icons and splash
-└── android/               # Native Android build
+│   ├── storage.js      # AsyncStorage persistence
+│   └── youtubeParser.js # YouTube description parsing
+├── backend/
+│   ├── server.js       # Express API using yt-dlp
+│   └── package.json
+└── theme.js            # App styling/colors
 ```
 
-## Key Features
-1. **Recipe Extraction**: Parses JSON-LD structured data and meta tags from shared URLs
-2. **Cookbooks**: Organize recipes into collections
-3. **Meal Calendar**: Schedule meals by date
-4. **Shopping Lists**: Generate grocery lists from recipes
-5. **Share Intent**: Receive URLs from social media apps
+## Tech Stack
+- **Frontend**: React Native / Expo SDK 54
+- **Gradient**: expo-linear-gradient (web-compatible)
+- **Storage**: AsyncStorage
+- **Backend**: Express.js + yt-dlp for YouTube extraction
 
-## Supported Platforms
-- Instagram, TikTok, Facebook, Pinterest, Tasty, YouTube
+## Development Setup
 
-## Theme
-Purple/violet color scheme:
-- Primary: #A78BFA
-- Secondary: #8B5CF6
-- Accent: #DDD6FE
+### Start Backend Server
+```bash
+cd ~/workspace/RecipeExtractor/backend
+node server.js
+# Runs on port 3001
+```
 
-## Development Commands
+### Start Expo Dev Server
 ```bash
 cd ~/workspace/RecipeExtractor
-npm install              # Install dependencies
-npm run web              # Run in browser
-npm run android          # Run on Android device/emulator
-expo start               # Start Expo dev server
+npx expo start --web --host lan
+# Web accessible at http://10.0.5.89:8081
 ```
 
-## Build Commands
-```bash
-# Build AAB for Play Store
-cd android && ./gradlew bundleRelease
+## YouTube Recipe Extraction
 
-# Sign AAB
-jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256   -keystore play-store-production.keystore app.aab alias_name
+### Architecture
+1. Frontend sends YouTube video ID to backend
+2. Backend uses yt-dlp to extract video metadata (including full description)
+3. Frontend parses description for ingredients/instructions
 
-# Align AAB
-zipalign -v 4 app.aab app-aligned.aab
+### Backend API
+- **Endpoint**: `GET http://10.0.5.89:3001/youtube/:videoId`
+- **Response**:
+```json
+{
+  "title": "Video Title",
+  "description": "Full video description with recipe...",
+  "thumbnail": "https://...",
+  "author": "Channel Name"
+}
 ```
 
-## Keystores (in project root)
-- play-store-production.keystore
-- production-release.keystore
-- upload-keystore.jks
+### Why Backend?
+CORS proxies (allorigins, corsproxy.io) don't return YouTube's full page content with video metadata. Direct server-side fetch via yt-dlp reliably extracts descriptions.
 
-## Play Store Status
-- Ready for submission
-- Store assets in: store-assets/
-- Latest AAB: reps-for-gigi-google-play-upload.aab
+### Description Parsing
+The `youtubeParser.js` `parseRecipeFromDescription()` function:
+- Detects ingredients using measurement patterns (`1 cup`, `50g`, `2tbsp`)
+- Detects instructions using action words (`dice`, `cook`, `fry`, `mix`)
+- Filters out links, hashtags, social media text
 
-## Data Storage
-Uses AsyncStorage with these keys:
-- `savedRecipes`: Array of parsed recipes
-- `scheduledMeals`: Array of {date, recipeId, mealType}
-- `cookbooks`: Array of {name, category, recipeIds}
+## GitHub
+- **Repo**: https://github.com/Mrshenanigans01/Reps-For-Gigi
 
-## Recipe Parsing Logic
-1. Fetch URL via CORS proxy (AllOrigins API)
-2. Parse JSON-LD `<script type="application/ld+json">` for Recipe schema
-3. Fallback to Open Graph meta tags
-4. Extract: name, ingredients, instructions, times, servings, image
+## Current Status (2026-02-04)
+- [x] Basic app structure
+- [x] Web compatibility (expo-linear-gradient)
+- [x] YouTube extraction via yt-dlp backend
+- [x] Backend server created and tested
+- [ ] Test full extraction flow in browser
+- [ ] Handle edge cases in recipe parsing
+- [ ] Add TikTok/Instagram support
 
-## Known Issues / TODO
-- iOS build not tested (requires macOS)
-- Some social media URLs require additional parsing
-- Consider adding AI-powered parsing for unstructured content
-
-## Access
+## Commands Reference
 ```bash
+# SSH to VM
 ssh mike@10.0.5.89
-cd ~/workspace/RecipeExtractor
+
+# Start both servers
+cd ~/workspace/RecipeExtractor/backend && nohup node server.js > /tmp/backend.log 2>&1 &
+cd ~/workspace/RecipeExtractor && npx expo start --web --host lan
+
+# Test backend directly
+curl http://localhost:3001/youtube/zrUc0037RX8
+
+# yt-dlp location
+~/yt-dlp
 ```
 
-## Web Compatibility Notes
-- Use  instead of  for web support
-- The web version runs at http://<vm-ip>:8081 when dev server is started with 
-
-## Web Compatibility Notes
-- Use expo-linear-gradient instead of react-native-linear-gradient for web support
-- The web version runs at http://<vm-ip>:8081 when dev server is started with --web flag
+## Test Video
+URL: https://www.youtube.com/watch?v=zrUc0037RX8
+Contains full recipe in description (potato patties)
