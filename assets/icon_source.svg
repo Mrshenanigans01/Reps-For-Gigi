@@ -1,0 +1,38 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Circle -->
+  <circle cx="512" cy="512" r="512" fill="#FF6B6B"/>
+  
+  <!-- Chef Hat -->
+  <ellipse cx="512" cy="300" rx="140" ry="40" fill="white" opacity="0.9"/>
+  <rect x="372" y="280" width="280" height="120" fill="white" opacity="0.9" rx="20"/>
+  
+  <!-- Recipe Book -->
+  <rect x="362" y="450" width="300" height="200" fill="white" rx="15"/>
+  <rect x="372" y="460" width="280" height="180" fill="#FFF5F5" rx="10"/>
+  
+  <!-- Recipe Lines -->
+  <rect x="390" y="490" width="200" height="8" fill="#FF6B6B" rx="4"/>
+  <rect x="390" y="520" width="160" height="6" fill="#FFB6B6" rx="3"/>
+  <rect x="390" y="545" width="180" height="6" fill="#FFB6B6" rx="3"/>
+  <rect x="390" y="570" width="140" height="6" fill="#FFB6B6" rx="3"/>
+  <rect x="390" y="595" width="160" height="6" fill="#FFB6B6" rx="3"/>
+  
+  <!-- Mobile Phone Silhouette -->
+  <rect x="730" y="400" width="60" height="120" fill="white" rx="15" opacity="0.8"/>
+  <circle cx="760" cy="440" r="8" fill="#FF6B6B"/>
+  <rect x="740" y="455" width="40" height="50" fill="#FF6B6B" rx="5"/>
+  
+  <!-- Share Arrow -->
+  <path d="M 680 480 L 720 480 L 710 470 M 720 480 L 710 490" 
+        stroke="white" stroke-width="8" fill="none" stroke-linecap="round"/>
+        
+  <!-- Social Media Icons -->
+  <circle cx="450" cy="750" r="40" fill="white" opacity="0.8"/>
+  <text x="450" y="760" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#FF6B6B">IG</text>
+  
+  <circle cx="550" cy="750" r="40" fill="white" opacity="0.8"/>
+  <text x="550" y="760" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#FF6B6B">TT</text>
+  
+  <circle cx="650" cy="750" r="40" fill="white" opacity="0.8"/>
+  <text x="650" y="760" text-anchor="middle" font-family="Arial" font-size="30" font-weight="bold" fill="#FF6B6B">FB</text>
+</svg>

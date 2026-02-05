@@ -39,3 +39,27 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Keystores and credentials
+*.keystore
+*.jks
+credentials.json
+upload-certificate.zip
+upload-certificate.pem
+upload.p8
+
+# Build artifacts
+*.aab
+*.apk
+*.idsig
+bundletool*.jar
+
+# Backup files
+*.backup
+
+# Screenshots and misc
+*.png
+!assets/*.png
+store-assets/
+Cert Options.png
+cert_options_screenshot.png

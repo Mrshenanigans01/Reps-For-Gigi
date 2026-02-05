@@ -1,0 +1,92 @@
+export const theme = {
+  colors: {
+    primary: '#A78BFA',
+    primaryGradient: ['#A78BFA', '#C4B5FD'],
+    secondary: '#8B5CF6', 
+    secondaryGradient: ['#8B5CF6', '#A78BFA'],
+    accent: '#DDD6FE',
+    background: '#FAFAFA',
+    surface: '#FFFFFF',
+    text: '#374151',
+    textSecondary: '#6B7280',
+    border: '#E5E7EB',
+    error: '#EF4444',
+    success: '#10B981',
+    warning: '#F59E0B',
+    info: '#3B82F6',
+    shadow: 'rgba(139, 92, 246, 0.1)',
+    overlay: 'rgba(0, 0, 0, 0.5)',
+  },
+  spacing: {
+    xs: 4,
+    sm: 8,
+    md: 16,
+    lg: 24,
+    xl: 32,
+    xxl: 48,
+  },
+  borderRadius: {
+    sm: 4,
+    md: 8,
+    lg: 12,
+    xl: 16,
+    full: 9999,
+  },
+  typography: {
+    h1: {
+      fontSize: 32,
+      fontWeight: 'bold',
+      lineHeight: 40,
+    },
+    h2: {
+      fontSize: 28,
+      fontWeight: 'bold',
+      lineHeight: 36,
+    },
+    h3: {
+      fontSize: 24,
+      fontWeight: '600',
+      lineHeight: 32,
+    },
+    h4: {
+      fontSize: 20,
+      fontWeight: '600',
+      lineHeight: 28,
+    },
+    body: {
+      fontSize: 16,
+      lineHeight: 24,
+    },
+    small: {
+      fontSize: 14,
+      lineHeight: 20,
+    },
+    caption: {
+      fontSize: 12,
+      lineHeight: 16,
+    },
+  },
+  shadows: {
+    sm: {
+      shadowColor: '#8B5CF6',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.05,
+      shadowRadius: 2,
+      elevation: 2,
+    },
+    md: {
+      shadowColor: '#8B5CF6',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      elevation: 4,
+    },
+    lg: {
+      shadowColor: '#8B5CF6',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.15,
+      shadowRadius: 16,
+      elevation: 8,
+    },
+  },
+};

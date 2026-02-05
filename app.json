@@ -1,29 +1,126 @@
 {
   "expo": {
-    "name": "RecipeExtractor",
-    "slug": "RecipeExtractor",
-    "version": "1.0.0",
+    "name": "Reps For Gigi",
+    "slug": "reps-for-gigi",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
+    "scheme": "repsforgigi",
+    "description": "Extract and save recipes from YouTube and social media posts. Share from YouTube, Instagram, TikTok, Facebook, Pinterest, or Tasty to automatically extract recipe ingredients and instructions.",
     "splash": {
-      "image": "./assets/splash-icon.png",
+      "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#A78BFA"
     },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "associatedDomains": [
+        "applinks:instagram.com",
+        "applinks:www.instagram.com",
+        "applinks:tiktok.com",
+        "applinks:www.tiktok.com",
+        "applinks:facebook.com",
+        "applinks:www.facebook.com",
+        "applinks:pinterest.com",
+        "applinks:www.pinterest.com",
+        "applinks:tasty.co",
+        "applinks:www.tasty.co",
+        "applinks:youtube.com",
+        "applinks:www.youtube.com",
+        "applinks:youtu.be"
+      ],
+      "bundleIdentifier": "com.repsforgigi.app"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#A78BFA"
       },
-      "edgeToEdgeEnabled": true
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "instagram.com"
+            },
+            {
+              "scheme": "https",
+              "host": "www.instagram.com"
+            },
+            {
+              "scheme": "https",
+              "host": "tiktok.com"
+            },
+            {
+              "scheme": "https",
+              "host": "www.tiktok.com"
+            },
+            {
+              "scheme": "https",
+              "host": "facebook.com"
+            },
+            {
+              "scheme": "https",
+              "host": "www.facebook.com"
+            },
+            {
+              "scheme": "https",
+              "host": "pinterest.com"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pinterest.com"
+            },
+            {
+              "scheme": "https",
+              "host": "tasty.co"
+            },
+            {
+              "scheme": "https",
+              "host": "www.tasty.co"
+            },
+            {
+              "scheme": "https",
+              "host": "youtube.com"
+            },
+            {
+              "scheme": "https",
+              "host": "www.youtube.com"
+            },
+            {
+              "scheme": "https",
+              "host": "youtu.be"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "package": "com.repsforgigi.app",
+      "versionCode": 3,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "reps-for-gigi-$(date +%Y%m%d)"
+      }
+    },
+    "owner": "repsforgigi",
+    "privacy": "public",
+    "platforms": ["ios", "android", "web"]
   }
 }
